@@ -122,10 +122,10 @@ function lobby(){S.pk='lobby';app.innerHTML=`<section class="hero"><div><h1>Hvem
 ${levels(null,true)}
 <section class="box newg"><h2>Start en ny retro</h2><form id="nf"><input id="nt" maxlength="80" placeholder="Sprintretro ${today()}" aria-label="Navn på retroen"><button class="pri" type="submit">Opprett retro</button></form><p class="hint" id="nh">Du blir spilleder og styrer når teamet går videre til neste nivå. Del lenken til retroen med teamet etterpå.</p></section>
 <h2 style="margin-top:34px">Retroer</h2><div class="games" id="gl"><p class="muted">Henter …</p></div>`}
-function lobbyList(){const el=$('#gl');if(!el)return;el.innerHTML=S.games.length?S.games.map(g=>`<a class="row" href="#g-${esc(g.id)}"><b>${esc(g.title)}</b><span>Nivå ${PH.indexOf(g.phase)+1}: ${esc(PN[g.phase]||'')} · ${esc(fmt(g.createdAt))}</span></a>`).join(''):'<p class="muted">Ingen retroer ennå. Opprett den første over.</p>'}
+function lobbyList(){const el=$('#gl');if(!el)return;if(!S.gamesLoaded){el.innerHTML='<p class="muted">Henter retroer …</p>';return}el.innerHTML=S.games.length?S.games.map(g=>`<a class="row" href="#g-${esc(g.id)}"><b>${esc(g.title)}</b><span>Nivå ${PH.indexOf(g.phase)+1}: ${esc(PN[g.phase]||'')} · ${esc(fmt(g.createdAt))}</span></a>`).join(''):'<p class="muted">Ingen retroer ennå. Opprett den første over.</p>'}
 async function loadGames(){const {data,error}=await S.sb.from('games').select('*').order('created_at',{ascending:false}).limit(30);
  if(error){const el=$('#gl');if(el)el.textContent='Kunne ikke hente retroer: '+err(error);return}
- S.games=(data||[]).map(fromGame);if(!S.gid)lobbyList()}
+ S.games=(data||[]).map(fromGame);S.gamesLoaded=true;if(!S.gid)lobbyList()}
 async function createGame(){const t=(one($('#nt').value)||`Sprintretro ${today()}`).slice(0,80);const id='r'+rid();
  const {error}=await S.sb.from('games').insert({id,title:t,host_id:S.me,host_name:S.name});
  if(error){$('#nh').textContent='Kunne ikke opprette retroen: '+err(error);return}location.hash='g-'+id}
@@ -145,7 +145,8 @@ function subscribe(gid){
  S.chan.on('postgres_changes',{event:'*',schema:'public',table:'games',filter:`id=eq.${gid}`},reload).subscribe();
  S.poll=setInterval(()=>{if(!S.dirty)loadGame()},8000);loadGame()}
 function route(){const m=location.hash.match(/^#g-([a-z0-9]+)$/);const gid=m?m[1]:null;
- if(gid!==S.gid){if(S.chan){S.sb.removeChannel(S.chan);S.chan=null}clearInterval(S.poll);Object.assign(S,{gid,game:null,loaded:false,loadErr:'',entries:[],guesses:[],picks:{},editing:false,pk:'',filled:false});if(gid)subscribe(gid);else loadGames()}
+ if(gid!==S.gid){if(S.chan){S.sb.removeChannel(S.chan);S.chan=null}clearInterval(S.poll);Object.assign(S,{gid,game:null,loaded:false,loadErr:'',entries:[],guesses:[],picks:{},editing:false,pk:'',filled:false});if(gid)subscribe(gid)}
+ if(!gid)loadGames();
  render()}
 function render(){if(!S.sb)return;who();if(!S.name){if(S.pk!=='name')nameForm();return}if(S.pk==='name')return;
  if(!S.gid){if(S.pk!=='lobby')lobby();lobbyList()}else renderGame()}
