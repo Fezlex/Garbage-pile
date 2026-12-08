@@ -32,9 +32,9 @@ label{display:block;font-weight:600;font-size:15px}
 .top{padding-block:14px;border-bottom:4px solid var(--line);background:var(--soft)}
 .top .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .logo{font-size:22px;text-decoration:none;letter-spacing:.02em}.logo i{color:var(--acc);font-style:normal}
-#who{font-size:14px;color:var(--mut);display:flex;gap:8px;align-items:center;flex-wrap:wrap}#who button{min-height:36px;padding:0 12px;font-size:14px}
+#who{font-size:14px;color:var(--mut);display:flex;gap:8px;align-items:center;flex-wrap:wrap}#who button,#mus{min-height:36px;padding:0 12px;font-size:14px}.hr{display:flex;gap:10px;align-items:center;flex-wrap:wrap}#mus[aria-pressed=true]{background:var(--acc);color:var(--accink)}
 </style>
-<header class="top band"><div class="wrap"><a href="#" class="logo">Retro<i>-</i>gjett</a><span id="who"></span></div></header>
+<header class="top band"><div class="wrap"><a href="#" class="logo">Retro<i>-</i>gjett</a><div class="hr"><span id="who"></span><button type="button" id="mus" aria-pressed="false">♪ Musikk: av</button></div></div></header>
 
 <style>
 .hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center;margin-bottom:36px}
@@ -154,6 +154,7 @@ function renderGame(){
  if(!S.loaded){if(S.pk!=='load'){S.pk='load';app.innerHTML='<p class="note">Laster retro …</p>'}return}
  const g=S.game;if(!g){S.pk='none';app.innerHTML=`<p class="note">${S.loadErr?'Kunne ikke hente retroen: '+esc(S.loadErr):'Fant ikke denne retroen.'} <a href="#">Til oversikten</a></p>`;return}
  const pk=g.phase+'|'+sub(g);
+ if(S.lastPhase&&S.lastPhase!==g.phase&&S.lastGid===g.id&&window.retroJingle)window.retroJingle();S.lastPhase=g.phase;S.lastGid=g.id;
  if(pk!==S.pk){S.pk=pk;app.innerHTML=`<div class="ghead"><a href="#" class="back">← Alle retroer</a><h1 id="gt"></h1><p class="muted" id="gm"></p></div><div id="lv"></div><div class="grid"><section id="panel" class="box panel"></section><aside id="side" class="box side"></aside></div>`;
   ({write:buildWrite,guess:buildGuess,reveal:buildReveal,report:buildReport})[g.phase]?.(g)}
  $('#gt').textContent=g.title;$('#gm').textContent=`Startet ${fmt(g.createdAt)} · spilleder ${nm(g.hostId)}`;
@@ -275,6 +276,43 @@ if(!window.supabase||!C.url||!C.anonKey||/DITT-PROSJEKT|DIN-/.test(C.url+C.anonK
 else{S.sb=window.supabase.createClient(C.url,C.anonKey);
  S.sb.channel('retro-lobby').on('postgres_changes',{event:'*',schema:'public',table:'games'},()=>{if(!S.gid)loadGames()}).subscribe();
  route()}
+}
+</script>
+
+<script>
+{
+/* Original chiptune loop (composed for Retro-gjett), played with the Web Audio API. */
+const btn=document.getElementById('mus');
+const KEY='retrogjett-music';
+const M={ctx:null,master:null,noise:null,on:false,timer:null,step:0,next:0};
+const BPM=126,E=60/BPM/2;
+const hz=m=>440*Math.pow(2,(m-69)/12);
+const LEAD=[72,76,79,76,74,72,74,76, 72,0,69,72,76,0,74,72, 69,72,77,72,76,74,72,69, 71,74,79,0,77,76,74,71,
+            76,79,84,79,81,79,76,72, 74,76,72,69,72,0,69,72, 77,76,74,72,74,76,77,81, 79,0,74,0,71,74,79,0];
+const ROOT=[48,45,41,43,48,45,41,43];
+function init(){if(M.ctx)return true;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;
+ M.ctx=new AC();M.master=M.ctx.createGain();M.master.gain.value=0.09;M.master.connect(M.ctx.destination);
+ const len=Math.floor(M.ctx.sampleRate*0.06),b=M.ctx.createBuffer(1,len,M.ctx.sampleRate),d=b.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;M.noise=b;return true}
+function tone(type,f,t,dur,vol){const o=M.ctx.createOscillator(),g=M.ctx.createGain();o.type=type;o.frequency.setValueAtTime(f,t);
+ g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(vol,t+0.01);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);o.connect(g).connect(M.master);o.start(t);o.stop(t+dur+0.02)}
+function hat(t){const s=M.ctx.createBufferSource(),f=M.ctx.createBiquadFilter(),g=M.ctx.createGain();s.buffer=M.noise;f.type='highpass';f.frequency.value=7000;
+ g.gain.setValueAtTime(0.25,t);g.gain.exponentialRampToValueAtTime(0.0001,t+0.05);s.connect(f).connect(g).connect(M.master);s.start(t)}
+function play(i,t){const bar=Math.floor(i/8)%8,k=i%8,m=LEAD[i%64];
+ if(m)tone('square',hz(m),t,E*0.9,0.22);
+ tone('triangle',hz(ROOT[bar]+(k%2?12:0)),t,E*0.95,0.55);
+ if(k%2)hat(t);if(k===0)tone('square',hz(ROOT[bar]+24),t,E*0.5,0.06)}
+function tick(){while(M.next<M.ctx.currentTime+0.12){play(M.step,M.next);M.step++;M.next+=E}}
+function ui(){btn.setAttribute('aria-pressed',String(M.on));btn.textContent=M.on?'♪ Musikk: på':'♪ Musikk: av'}
+async function start(){if(!init())return;try{await M.ctx.resume()}catch(e){}if(M.ctx.state!=='running')return;
+ M.on=true;M.step=0;M.next=M.ctx.currentTime+0.06;clearInterval(M.timer);M.timer=setInterval(tick,25);ui()}
+function stop(){M.on=false;clearInterval(M.timer);M.timer=null;ui()}
+btn.addEventListener('click',()=>{if(M.on){stop();try{localStorage.setItem(KEY,'0')}catch(e){}}else{start();try{localStorage.setItem(KEY,'1')}catch(e){}}});
+document.addEventListener('visibilitychange',()=>{if(!M.ctx)return;if(document.hidden){clearInterval(M.timer);M.timer=null;M.ctx.suspend()}else if(M.on){M.ctx.resume().then(()=>{M.next=M.ctx.currentTime+0.06;clearInterval(M.timer);M.timer=setInterval(tick,25)})}});
+/* Browsers only allow sound after a click: if music was on last time, start it on the first click. */
+let pref=null;try{pref=localStorage.getItem(KEY)}catch(e){}
+if(pref==='1'){btn.textContent='♪ Musikk: på ved første klikk';document.addEventListener('pointerdown',e=>{if(e.target!==btn&&!M.on)start()},{once:true})}
+/* Level-up jingle, called by the game when the level changes. */
+window.retroJingle=()=>{if(!M.on||!M.ctx)return;const t=M.ctx.currentTime+0.02;[72,76,79,84].forEach((m,i)=>tone('square',hz(m),t+i*0.09,0.16,0.3));tone('square',hz(88),t+0.36,0.4,0.3)};
 }
 </script>
 </body></html>
