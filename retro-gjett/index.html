@@ -241,8 +241,8 @@ function buildReport(g){const r=g.report||{};
  <label for="r-bad">Kan bli bedre – felles funn</label><textarea id="r-bad" rows="5" placeholder="Tema – kort oppsummering"></textarea>
  <label for="r-act">Tiltak til neste sprint</label><textarea id="r-act" rows="4" placeholder="Konkret tiltak (ansvarlig)"></textarea>
  <label class="chk"><input type="checkbox" id="r-score" checked> Ta med resultatet fra gjetteleken</label>
- <div class="pub"><h3>Til Confluence</h3><p class="hint" style="margin-bottom:10px">«Send til Claude» kopierer alle innspill og feltene over. Lim det inn i chatten med Claude, så finner Claude felles funn (hvis feltene er tomme) og publiserer rapporten i Confluence. Du kan også lime inn Markdown-rapporten selv.</p>
- <div class="acts"><button class="pri" data-act="claude">Kopier til Claude</button><button data-act="copy">Kopier som Markdown</button></div><p id="pst" aria-live="polite"></p>
+ <div class="pub"><h3>Til Confluence</h3><p class="hint" style="margin-bottom:10px">Kopier rapporten og lim den inn i Confluence, eller i chatten med Claude for å få den publisert.</p>
+ <div class="acts"><button class="pri" data-act="copy">Kopier som Markdown</button></div><p id="pst" aria-live="polite"></p>
  <details id="pv"><summary>Forhåndsvis rapporten</summary><pre id="prev"></pre></details></div>`;
  RF.forEach(([k,id])=>$('#'+id).value=r[k]||'');
  $('#panel').addEventListener('input',e=>{if(e.target.id.startsWith('r-')&&e.target.type!=='checkbox')saveReport();prev()});
@@ -258,7 +258,6 @@ function md(g){
  let o=`# ${g.title}\n\nRetrospektiv ${fmt(g.createdAt)} med ${ps.length} deltakere. Alle skrev to ting som gikk bra og to som kunne gått bedre, og gjettet deretter hvem som skrev hva.\n\n## Dette gikk bra – felles funn\n${L(v('r-good'))}\n\n## Dette kan bli bedre – felles funn\n${L(v('r-bad'))}\n\n## Tiltak til neste sprint\n${L(v('r-act'))}\n\n## Alle innspill (anonymisert)\n\n### Gikk bra\n${all('good')}\n\n### Kunne gått bedre\n${all('bad')}`;
  if($('#r-score')?.checked){const sc=stats(g);o+=`\n\n## Gjetteleken\n\n| Deltaker | Riktige gjett | Lurte andre |\n|---|---|---|\n`+ps.slice().sort((a,b)=>sc[b].ok-sc[a].ok).map(p=>`| ${nm(p).replace(/\|/g,'/')} | ${sc[p].ok} av ${sc[p].tot} | ${sc[p].fooled} |`).join('\n')}
  return o}
-const forClaude=g=>`Hei Claude! Her er resultatet fra retroen «${g.title}» i Retro-gjett. Hvis seksjonene for felles funn eller tiltak er tomme («(ingen)»), lag dem ut fra de anonymiserte innspillene. Publiser deretter rapporten som en ny side i mappen «Planlegging og reviews» i Confluence-området Team Budsjett og Økonomistyring.\n\n---\n\n${md(g)}`;
 async function copyText(t,okMsg){try{await navigator.clipboard.writeText(t);$('#pst').textContent=okMsg}catch(e){$('#pv').open=true;$('#prev').textContent=t;const r=document.createRange();r.selectNodeContents($('#prev'));const s=getSelection();s.removeAllRanges();s.addRange(r);$('#pst').textContent='Kopiering ble blokkert. Teksten er markert under, trykk Ctrl+C.'}}
 
 /* ---------- wiring ---------- */
@@ -266,7 +265,7 @@ app.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b
  const A={save:()=>save(b),start:()=>startGuess(),reveal:()=>upd({phase:'reveal'}),toreport:()=>upd({phase:'report'}),toreveal:()=>upd({phase:'reveal'}),takeover:()=>upd({host_id:S.me,host_name:S.name}),
   copylink:async()=>{try{await navigator.clipboard.writeText(b.dataset.link);b.textContent='Lenke kopiert ✓'}catch(err){b.textContent=b.dataset.link}},
   pick:()=>{S.picks[b.dataset.j]=b.dataset.p;buildGuess(g)},submit:()=>submitGuess(g,b),edit:()=>{S.editing=true;S.pk='';render()},
-  claude:()=>copyText(forClaude(g),'Kopiert! Lim det inn i chatten med Claude.'),copy:()=>copyText(md(g),'Markdown-rapporten er kopiert.')};
+  copy:()=>copyText(md(g),'Markdown-rapporten er kopiert.')};
  A[b.dataset.act]?.()});
 $('#who').addEventListener('click',e=>{if(e.target.closest('[data-act="rename"]'))nameForm()});
 app.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='nf')createGame();if(e.target.id==='uf')setName()});

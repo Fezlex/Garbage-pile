@@ -5,7 +5,7 @@ A sprint retrospective played as a guessing game (UI in Norwegian).
 1. **Skriv** – everyone picks a username and writes two things that went well and two that could have gone better.
 2. **Gjett** – each player gets four statements from the others (two of each kind) and guesses who wrote them. Every statement is guessed by exactly one player.
 3. **Avsløring** – reveals the authors, who guessed right, and a score table.
-4. **Rapport** – the team fills in common findings and actions. "Kopier til Claude" copies everything so Claude can find themes and post the report to Confluence; "Kopier som Markdown" gives the report on its own.
+4. **Rapport** – the team fills in common findings and actions. "Kopier som Markdown" copies the report, ready to paste into Confluence or to give to Claude for posting.
 
 The app is a single static page (`index.html`) that keeps its data in Supabase.
 
