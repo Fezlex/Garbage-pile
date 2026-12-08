@@ -1,6 +1,6 @@
-// Fyll inn fra Supabase: Project Settings → API (eller "Connect" øverst i prosjektet).
-// Nøkkelen er laget for å ligge åpent i nettleseren; tilgangen styres av reglene i supabase.sql.
+// Supabase connection for Retro-gjett (Project Settings → API Keys).
+// The publishable key is meant to be public in the browser; access is limited by the rules in supabase.sql.
 window.RETRO_CONFIG = {
-  url: "https://DITT-PROSJEKT.supabase.co",
-  anonKey: "DIN-ANON-ELLER-PUBLISHABLE-NØKKEL"
+  url: "https://yncwwsnbistnyjblwklq.supabase.co",
+  anonKey: "sb_publishable_ePKjecXB_j4sMVwTq7YnyA_Z1BLIU8W"
 };
