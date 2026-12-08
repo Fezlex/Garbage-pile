@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="no"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Retro-gjett</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&family=Silkscreen&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful team game that still reads cleanly at work
+   IDEA: a handheld console LCD screen: four levels, cards, a high-score table
+   PICTURE: the game itself; on the lobby, pixel question blocks above a level map
+   COLOUR+TYPE: LCD green ground, deep green ink, magenta A-button accent; Silkscreen titles, IBM Plex Sans body
+   LAYOUT: one column to 1040px; game panel with a narrow players rail beside it, stacked under 760px */
+:root{color-scheme:light dark;--bg:light-dark(#c6d59c,#0d170e);--pan:light-dark(#e2eac4,#152415);--ink:light-dark(#0f2a12,#d3e2a8);--mut:light-dark(#3c5735,#98ad80);--line:light-dark(#0f2a12,#46633f);--acc:light-dark(#9a1f55,#ff6fa3);--accink:light-dark(#fff,#1a0510);--g:light-dark(#2c6a27,#8fd16f);--soft:light-dark(#d4e0ad,#1d301d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.logo,.px{font-family:Silkscreen,ui-monospace,monospace;font-weight:400;line-height:1.1;text-wrap:balance}
+h1{font-size:clamp(28px,4.4vw,44px);margin:6px 0}h2{font-size:24px;margin:0 0 6px}h3{font-size:17px;margin:0 0 10px}
+.band{padding:clamp(20px,3vw,44px) max(4vw,16px)}.wrap{max-width:1040px;margin:0 auto}
+a{color:inherit}.muted{color:var(--mut)}.hint{color:var(--mut);font-size:14px;margin:6px 0 0}
+.box{background:var(--pan);margin:4px;box-shadow:0 -4px 0 var(--line),0 4px 0 var(--line),-4px 0 0 var(--line),4px 0 0 var(--line)}
+button{font:600 15px/1 "IBM Plex Sans",sans-serif;min-height:44px;padding:0 18px;border:0;background:var(--soft);color:var(--ink);cursor:pointer;box-shadow:0 -3px 0 var(--line),0 3px 0 var(--line),-3px 0 0 var(--line),3px 0 0 var(--line);margin:3px}
+button.pri{background:var(--acc);color:var(--accink)}button:disabled{opacity:.45;cursor:default}
+button:not(:disabled):active{transform:translateY(2px)}:focus-visible{outline:3px solid var(--acc);outline-offset:4px}
+textarea,input{width:100%;font:16px/1.45 "IBM Plex Sans",sans-serif;color:var(--ink);background:var(--bg);border:3px solid var(--line);padding:10px 12px;margin:0 0 10px;resize:vertical}
+label{display:block;font-weight:600;font-size:15px}
+.tag{display:inline-grid;place-items:center;width:26px;height:26px;font:20px/1 Silkscreen,monospace;color:var(--pan);background:var(--g);vertical-align:-5px;margin-right:6px}.tag.b{background:var(--acc)}
+.acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:8px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+.top{padding-block:14px;border-bottom:4px solid var(--line);background:var(--soft)}
+.top .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{font-size:22px;text-decoration:none;letter-spacing:.02em}.logo i{color:var(--acc);font-style:normal}
+#who{font-size:14px;color:var(--mut);display:flex;gap:8px;align-items:center;flex-wrap:wrap}#who button{min-height:36px;padding:0 12px;font-size:14px}
+</style>
+<header class="top band"><div class="wrap"><a href="#" class="logo">Retro<i>-</i>gjett</a><span id="who"></span></div></header>
+
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center;margin-bottom:36px}
+.hero p{font-size:17px;max-width:56ch}
+.blocks{display:flex;gap:18px;justify-content:center;padding:20px 0}
+.blocks svg{width:clamp(70px,11vw,110px);height:auto;animation:bob 2.4s ease-in-out infinite;image-rendering:pixelated}
+.blocks svg:nth-child(2){animation-delay:.3s;transform:translateY(-14px)}.blocks svg:nth-child(3){animation-delay:.6s}
+@keyframes bob{50%{translate:0 -8px}}
+.lv{list-style:none;padding:0;margin:0 0 26px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;counter-reset:l}
+.lv li{padding:12px 12px 14px;background:var(--pan);border:3px solid var(--line);position:relative}
+.lv li b{display:block;font:15px/1.1 Silkscreen,monospace;margin-top:8px}.lv li small{display:block;color:var(--mut);font-size:14px;margin-top:6px;line-height:1.4}
+.lv .n{display:inline-grid;place-items:center;width:30px;height:30px;background:var(--ink);color:var(--pan);font:16px Silkscreen,monospace}
+.lv li.now{background:var(--acc);color:var(--accink)}.lv li.now .n{background:var(--accink);color:var(--acc)}.lv li.done{opacity:.6}.lv li.done .n::after{content:"✓"}.lv li.done .n{font-size:0}.lv li.done .n::after{font-size:16px}
+.newg{padding:22px}.newg form{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-start}.newg input{flex:1 1 240px;margin:3px}
+.games{display:grid;gap:12px;margin-top:22px}
+.row{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 18px;text-decoration:none;background:var(--pan);border:3px solid var(--line)}
+.row:hover{background:var(--soft)}.row span{color:var(--mut);font-size:14px}
+.note{padding:28px;background:var(--pan);border:3px solid var(--line)}
+@media(max-width:760px){.hero{grid-template-columns:1fr}.blocks{order:-1;padding:0}.lv{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<style>
+.ghead{margin-bottom:18px}.back{font-size:14px;color:var(--mut)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:26px;align-items:start}
+.panel{padding:clamp(18px,3vw,30px)}.side{padding:20px}
+.side ul{list-style:none;padding:0;margin:0 0 14px}.side li{display:flex;gap:10px;align-items:center;padding:5px 0}
+.dot{width:12px;height:12px;border:2px solid var(--line);flex:none}.dot.on{background:var(--g);border-color:var(--g)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-top:16px}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:16px}
+.card{background:var(--bg);border:3px solid var(--line);padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.card.g{border-left:10px solid var(--g)}.card.b{border-left:10px solid var(--acc)}
+.stm{margin:0;font-size:16px;overflow-wrap:anywhere}
+.chips{display:flex;flex-wrap:wrap;gap:4px}.chip{min-height:40px;padding:0 12px;font-size:14px}.chip.sel{background:var(--ink);color:var(--pan)}
+.by{font:15px Silkscreen,monospace}.gl{list-style:none;padding:0;margin:0;font-size:14px}.gl li{padding:2px 0}.ok{color:var(--g);font-weight:600}.no{color:var(--acc);font-weight:600}
+.score{width:100%;border-collapse:collapse;margin:14px 0 26px}.score th,.score td{padding:8px 10px;border-bottom:2px solid var(--soft);text-align:left}.score td.r,.score th.r{text-align:right;font-variant-numeric:tabular-nums}
+.award{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px}.award div{flex:1 1 200px;padding:12px 14px;background:var(--ink);color:var(--pan)}.award b{display:block;font:14px Silkscreen,monospace;color:var(--bg);opacity:.8}
+.pub{margin-top:18px;padding-top:18px;border-top:3px dashed var(--line)}
+.chk{display:flex;gap:10px;align-items:center;font-weight:400}.chk input{width:22px;height:22px;margin:0}
+pre{white-space:pre-wrap;background:var(--bg);border:3px solid var(--line);padding:14px;font-size:13px;max-height:420px;overflow:auto}
+summary{cursor:pointer;font-weight:600;margin-top:14px;min-height:32px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.two,.cards{grid-template-columns:1fr}}
+</style>
+<main class="band"><div class="wrap" id="app"><p class="note">Starter spillet …</p></div></main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const app=$('#app');
+const LS={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
+const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const S={sb:null,me:LS.get('retrogjett-player')||'',name:LS.get('retrogjett-name')||'',games:[],gid:null,game:null,loaded:false,entries:[],guesses:[],chan:null,poll:null,picks:{},editing:false,pk:'',filled:false,dirty:false};
+if(!S.me){S.me='p'+rid();LS.set('retrogjett-player',S.me)}
+const PH=['write','guess','reveal','report'],PN={write:'Skriv',guess:'Gjett',reveal:'Avsløring',report:'Rapport'};
+const PD={write:'Alle skriver to ting som gikk bra og to som kunne gått bedre.',guess:'Du får fire kort fra andre og gjetter hvem som skrev hva.',reveal:'Fasit, poeng og hvem som var best forkledd.',report:'Felles funn og tiltak, klart for Confluence.'};
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pad=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return `${pad(d.getDate())}.${pad(d.getMonth()+1)}.${d.getFullYear()}`};
+const fmt=t=>t?new Date(t).toLocaleDateString('nb-NO',{day:'numeric',month:'short',year:'numeric'}):'';
+const one=s=>String(s||'').replace(/\s+/g,' ').trim();
+const full=e=>e&&[...(e.good||[]),...(e.bad||[])].filter(s=>one(s)).length===4;
+const isHost=g=>g.hostId===S.me;
+const nm=id=>{if(id===S.me&&S.name)return S.name;const e=S.entries.find(x=>x.uid===id);if(e&&e.username)return e.username;if(S.game&&id===S.game.hostId&&S.game.hostName)return S.game.hostName;return 'Ukjent'};
+const err=e=>(e&&(e.message||e.code))||'ukjent feil';
+const fromGame=r=>({id:r.id,title:r.title,hostId:r.host_id,hostName:r.host_name,phase:r.phase,players:r.players||[],assign:r.assign||[],report:r.report||{},createdAt:r.created_at});
+
+const Q=["############","#..........#","#...oooo...#","#..oo..oo..#","#......oo..#","#.....oo...#","#....oo....#","#....oo....#","#..........#","#....oo....#","#..........#","############"];
+const block=()=>`<svg viewBox="0 0 12 12" aria-hidden="true" shape-rendering="crispEdges">${Q.map((r,y)=>[...r].map((c,x)=>`<rect x="${x}" y="${y}" width="1" height="1" fill="${c==='#'?'var(--ink)':c==='o'?'var(--pan)':'var(--acc)'}"/>`).join('')).join('')}</svg>`;
+const levels=(ph,desc)=>{const i=PH.indexOf(ph);return `<ol class="lv">${PH.map((p,j)=>`<li class="${j<i?'done':j===i?'now':''}"><span class="n">${j+1}</span><b>${PN[p]}</b>${desc?`<small>${PD[p]}</small>`:''}</li>`).join('')}</ol>`};
+
+/* ---------- username ---------- */
+function who(){const w=$('#who');w.innerHTML=S.name?`<span>Spiller som <b></b></span><button type="button" data-act="rename">Bytt brukernavn</button>`:'';if(S.name)w.querySelector('b').textContent=S.name}
+function nameForm(){S.pk='name';app.innerHTML=`<section class="box newg" style="max-width:560px"><h2>Velg et brukernavn</h2><p>Det er dette de andre gjetter på. Det trenger ikke være ditt ekte navn, men det bør være et navn teamet kjenner deg igjen på.</p><form id="uf"><input id="un" maxlength="40" autocomplete="nickname" aria-label="Brukernavn"><button class="pri" type="submit">Fortsett</button></form><p class="hint" id="uh"></p></section>`;
+ $('#un').value=S.name;$('#un').focus()}
+async function setName(){const n=one($('#un').value).slice(0,40);if(!n){$('#uh').textContent='Skriv inn et brukernavn.';return}
+ if(S.gid&&S.entries.some(e=>e.uid!==S.me&&one(e.username).toLowerCase()===n.toLowerCase())){$('#uh').textContent='Det brukernavnet er allerede tatt i denne retroen.';return}
+ S.name=n;LS.set('retrogjett-name',n);who();
+ const mine=S.entries.find(e=>e.uid===S.me);if(S.gid&&mine){try{await S.sb.from('entries').update({username:n}).eq('game_id',S.gid).eq('player_id',S.me)}catch(e){}}
+ if(S.game&&isHost(S.game)){try{await S.sb.from('games').update({host_name:n}).eq('id',S.gid)}catch(e){}}
+ S.pk='';render()}
+
+/* ---------- lobby ---------- */
+function lobby(){S.pk='lobby';app.innerHTML=`<section class="hero"><div><h1>Hvem skrev hva?</h1><p>En retro som gjettelek. Alle skriver to ting som gikk bra og to som kunne gått bedre denne sprinten. Så får hver deltaker fire kort fra de andre og gjetter hvem som skrev dem. Til slutt samler dere felles funn og tiltak i en rapport.</p></div><div class="blocks">${block()+block()+block()}</div></section>
+${levels(null,true)}
+<section class="box newg"><h2>Start en ny retro</h2><form id="nf"><input id="nt" maxlength="80" placeholder="Sprintretro ${today()}" aria-label="Navn på retroen"><button class="pri" type="submit">Opprett retro</button></form><p class="hint" id="nh">Du blir spilleder og styrer når teamet går videre til neste nivå. Del lenken til retroen med teamet etterpå.</p></section>
+<h2 style="margin-top:34px">Retroer</h2><div class="games" id="gl"><p class="muted">Henter …</p></div>`}
+function lobbyList(){const el=$('#gl');if(!el)return;el.innerHTML=S.games.length?S.games.map(g=>`<a class="row" href="#g-${esc(g.id)}"><b>${esc(g.title)}</b><span>Nivå ${PH.indexOf(g.phase)+1}: ${esc(PN[g.phase]||'')} · ${esc(fmt(g.createdAt))}</span></a>`).join(''):'<p class="muted">Ingen retroer ennå. Opprett den første over.</p>'}
+async function loadGames(){const {data,error}=await S.sb.from('games').select('*').order('created_at',{ascending:false}).limit(30);
+ if(error){const el=$('#gl');if(el)el.textContent='Kunne ikke hente retroer: '+err(error);return}
+ S.games=(data||[]).map(fromGame);if(!S.gid)lobbyList()}
+async function createGame(){const t=(one($('#nt').value)||`Sprintretro ${today()}`).slice(0,80);const id='r'+rid();
+ const {error}=await S.sb.from('games').insert({id,title:t,host_id:S.me,host_name:S.name});
+ if(error){$('#nh').textContent='Kunne ikke opprette retroen: '+err(error);return}location.hash='g-'+id}
+
+/* ---------- game shell ---------- */
+async function loadGame(){const gid=S.gid;if(!gid)return;
+ const [g,e,q]=await Promise.all([S.sb.from('games').select('*').eq('id',gid).maybeSingle(),S.sb.from('entries').select('*').eq('game_id',gid),S.sb.from('guesses').select('*').eq('game_id',gid)]);
+ if(gid!==S.gid)return;
+ if(g.error){S.loadErr=err(g.error)}else{S.loadErr='';S.game=g.data?fromGame(g.data):null}
+ if(!e.error)S.entries=(e.data||[]).map(r=>({uid:r.player_id,username:r.username,good:r.good||[],bad:r.bad||[]}));
+ if(!q.error)S.guesses=(q.data||[]).map(r=>({uid:r.player_id,picks:r.picks||[]}));
+ S.loaded=true;render()}
+let lt;const reload=()=>{clearTimeout(lt);lt=setTimeout(loadGame,150)};
+function subscribe(gid){
+ S.chan=S.sb.channel('retro-'+gid);
+ for(const t of ['entries','guesses'])S.chan.on('postgres_changes',{event:'*',schema:'public',table:t,filter:`game_id=eq.${gid}`},reload);
+ S.chan.on('postgres_changes',{event:'*',schema:'public',table:'games',filter:`id=eq.${gid}`},reload).subscribe();
+ S.poll=setInterval(()=>{if(!S.dirty)loadGame()},8000);loadGame()}
+function route(){const m=location.hash.match(/^#g-([a-z0-9]+)$/);const gid=m?m[1]:null;
+ if(gid!==S.gid){if(S.chan){S.sb.removeChannel(S.chan);S.chan=null}clearInterval(S.poll);Object.assign(S,{gid,game:null,loaded:false,loadErr:'',entries:[],guesses:[],picks:{},editing:false,pk:'',filled:false});if(gid)subscribe(gid);else loadGames()}
+ render()}
+function render(){if(!S.sb)return;who();if(!S.name){if(S.pk!=='name')nameForm();return}if(S.pk==='name')return;
+ if(!S.gid){if(S.pk!=='lobby')lobby();lobbyList()}else renderGame()}
+function sub(g){const mg=S.guesses.some(x=>x.uid===S.me);return g.phase==='guess'?`${mg&&!S.editing}|${S.entries.map(e=>e.username).join()}`:g.phase==='reveal'?`${S.entries.map(e=>e.username).join()}|${JSON.stringify(S.guesses)}`:''}
+function renderGame(){
+ if(!S.loaded){if(S.pk!=='load'){S.pk='load';app.innerHTML='<p class="note">Laster retro …</p>'}return}
+ const g=S.game;if(!g){S.pk='none';app.innerHTML=`<p class="note">${S.loadErr?'Kunne ikke hente retroen: '+esc(S.loadErr):'Fant ikke denne retroen.'} <a href="#">Til oversikten</a></p>`;return}
+ const pk=g.phase+'|'+sub(g);
+ if(pk!==S.pk){S.pk=pk;app.innerHTML=`<div class="ghead"><a href="#" class="back">← Alle retroer</a><h1 id="gt"></h1><p class="muted" id="gm"></p></div><div id="lv"></div><div class="grid"><section id="panel" class="box panel"></section><aside id="side" class="box side"></aside></div>`;
+  ({write:buildWrite,guess:buildGuess,reveal:buildReveal,report:buildReport})[g.phase]?.(g)}
+ $('#gt').textContent=g.title;$('#gm').textContent=`Startet ${fmt(g.createdAt)} · spilleder ${nm(g.hostId)}`;
+ $('#lv').innerHTML=levels(g.phase);$('#side').innerHTML=side(g);
+ if(g.phase==='write')updWrite(g);if(g.phase==='report')updReport(g)}
+function side(g){
+ const ps=g.phase==='write'?S.entries.filter(full).map(e=>e.uid):(g.players||[]);
+ const done=id=>g.phase!=='guess'||S.guesses.some(x=>x.uid===id);
+ const head=g.phase==='write'?`${ps.length} har levert`:g.phase==='guess'?`${ps.filter(done).length} av ${ps.length} har gjettet`:`${ps.length} spillere`;
+ let ctl='';
+ if(isHost(g)){ctl=g.phase==='write'?`<button class="pri" data-act="start" ${ps.length<3?'disabled':''}>Start gjetting →</button><p class="hint">Låser innspillene og deler ut kort. Krever minst tre spillere.</p>`
+  :g.phase==='guess'?`<button class="pri" data-act="reveal">Avslør fasit →</button><p class="hint">Du kan avsløre før alle har gjettet.</p>`
+  :g.phase==='reveal'?`<button class="pri" data-act="toreport">Lag rapport →</button>`:`<button data-act="toreveal">← Tilbake til fasit</button>`}
+ else ctl=`<p class="hint">${esc(nm(g.hostId))} styrer når dere går til neste nivå.</p><button data-act="takeover">Ta over som spilleder</button>`;
+ const link=location.href.split('#')[0]+'#g-'+g.id;
+ return `<h3>${esc(head)}</h3><ul>${ps.map(p=>`<li><span class="dot ${done(p)?'on':''}"></span>${esc(nm(p))}${p===S.me?' (deg)':''}</li>`).join('')||'<li class="muted">Ingen ennå</li>'}</ul>${ctl}<p class="hint" style="margin-top:16px">Lenke til retroen:</p><button data-act="copylink" data-link="${esc(link)}">Kopier lenke</button>`}
+
+/* ---------- level 1: write ---------- */
+const dk=()=>'retrogjett-draft-'+S.gid;
+function buildWrite(g){
+ const col=(k,t)=>`<div><h3><span class="tag ${k}">${k==='g'?'+':'−'}</span>${t}</h3>${[0,1].map(i=>`<textarea id="w-${k}${i}" maxlength="280" rows="3" aria-label="${t} ${i+1}" placeholder="${t} nr. ${i+1}"></textarea>`).join('')}</div>`;
+ $('#panel').innerHTML=`<h2>Nivå 1 · Skriv</h2><p>To ting som gikk bra og to som kunne gått bedre denne sprinten. Ingen ser hvem som skrev hva før avsløringen, så gjør det gjerne litt vanskelig å gjette.</p><div class="two">${col('g','Gikk bra')}${col('b','Kunne gått bedre')}</div><div class="acts"><button class="pri" data-act="save">Lever innspill</button><span id="wst" class="muted"></span></div>`;
+ let d=null;try{d=JSON.parse(LS.get(dk())||'null')}catch(e){}if(d){fill(d);S.filled=true}
+ $('#panel').addEventListener('input',()=>LS.set(dk(),JSON.stringify(vals())))}
+const vals=()=>({good:[0,1].map(i=>$('#w-g'+i).value),bad:[0,1].map(i=>$('#w-b'+i).value)});
+function fill(d){[0,1].forEach(i=>{$('#w-g'+i).value=d.good?.[i]||'';$('#w-b'+i).value=d.bad?.[i]||''})}
+function updWrite(){const mine=S.entries.find(e=>e.uid===S.me);
+ if(!S.filled&&mine){if(Object.values(vals()).flat().every(s=>!s.trim()))fill(mine);S.filled=true}
+ const st=$('#wst');if(st&&!st.dataset.busy)st.textContent=full(mine)?'Levert ✓ Du kan endre frem til gjettingen starter.':'Ikke levert ennå.'}
+async function save(b){const v=vals();const good=v.good.map(one),bad=v.bad.map(one);const st=$('#wst');
+ if([...good,...bad].some(s=>!s)){st.textContent='Fyll inn alle fire feltene.';return}
+ if(S.entries.some(e=>e.uid!==S.me&&one(e.username).toLowerCase()===S.name.toLowerCase())){st.textContent='Noen andre bruker allerede brukernavnet ditt i denne retroen. Bytt brukernavn øverst.';return}
+ b.disabled=true;st.dataset.busy=1;st.textContent='Lagrer …';
+ const {error}=await S.sb.from('entries').upsert({game_id:S.gid,player_id:S.me,username:S.name,good,bad,updated_at:new Date().toISOString()});
+ delete st.dataset.busy;b.disabled=false;
+ if(error){st.textContent='Kunne ikke lagre: '+err(error);return}
+ LS.del(dk());await loadGame()}
+function assign(players){let best=null,bm=1e9;
+ for(let t=0;t<300&&bm>1;t++){const out={};let mx=0;players.forEach(p=>out[p]=[]);
+  for(const k of ['g','b']){const stm=players.flatMap(a=>[0,1].map(i=>({a,i,n:0})));
+   for(const p of shuffle(players.slice())){let first=null;
+    for(let n=0;n<2;n++){const c=shuffle(stm.filter(s=>s.a!==p&&s!==first));
+     c.sort((x,y)=>(x.n-y.n)||((first&&x.a===first.a)-(first&&y.a===first.a)));
+     const s=c[0];s.n++;mx=Math.max(mx,s.n);out[p].push({a:s.a,k,i:s.i});if(!n)first=s}}}
+  if(mx<bm){bm=mx;best=out}}
+ return players.map(uid=>({uid,items:shuffle(best[uid])}))}
+const upd=async(fields)=>{const {error}=await S.sb.from('games').update(fields).eq('id',S.gid);if(error)window.setTimeout(()=>{const s=$('#side');if(s){const p=document.createElement('p');p.className='hint';p.textContent='Kunne ikke lagre: '+err(error);s.append(p)}},0);else loadGame()};
+async function startGuess(){const players=S.entries.filter(full).map(e=>e.uid);if(players.length<3)return;await upd({phase:'guess',players,assign:assign(players)})}
+
+/* ---------- level 2: guess ---------- */
+const textOf=it=>{const e=S.entries.find(x=>x.uid===it.a);return (e&&e[it.k==='g'?'good':'bad']||[])[it.i]||'…'};
+const kindTag=k=>`<span><span class="tag ${k}">${k==='g'?'+':'−'}</span>${k==='g'?'Gikk bra':'Kunne gått bedre'}</span>`;
+function buildGuess(g){const P=$('#panel');const mine=(g.assign||[]).find(a=>a.uid===S.me);
+ if(!mine){P.innerHTML='<h2>Nivå 2 · Gjett</h2><p>Du leverte ikke innspill før gjettingen startet, så du har ingen kort denne gangen. Følg med på avsløringen!</p>';return}
+ const gs=S.guesses.find(x=>x.uid===S.me);
+ if(gs&&!S.editing){P.innerHTML=`<h2>Nivå 2 · Gjett</h2><p>Svarene dine er levert. Venter på at de andre blir ferdige.</p><div class="cards">${(gs.picks||[]).map(x=>`<div class="card ${x.k}">${kindTag(x.k)}<p class="stm">${esc(textOf(x))}</p><span class="muted">Du tippet <b>${esc(nm(x.g))}</b></span></div>`).join('')}</div><div class="acts"><button data-act="edit">Endre svar</button></div>`;return}
+ if(gs&&!Object.keys(S.picks).length)(gs.picks||[]).forEach((x,j)=>S.picks[j]=x.g);
+ const others=(g.players||[]).filter(p=>p!==S.me);const all=mine.items.every((_,j)=>S.picks[j]);
+ P.innerHTML=`<h2>Nivå 2 · Gjett</h2><p>Hvem skrev hva? Velg én person per kort. Samme person kan godt stå bak flere kort.</p><div class="cards">${mine.items.map((it,j)=>`<div class="card ${it.k}">${kindTag(it.k)}<p class="stm">${esc(textOf(it))}</p><div class="chips" role="group" aria-label="Hvem skrev dette?">${others.map(p=>`<button class="chip ${S.picks[j]===p?'sel':''}" aria-pressed="${S.picks[j]===p}" data-act="pick" data-j="${j}" data-p="${esc(p)}">${esc(nm(p))}</button>`).join('')}</div></div>`).join('')}</div><div class="acts"><button class="pri" data-act="submit" ${all?'':'disabled'}>Lever gjettingen</button><span class="muted" id="gst">${all?'':'Velg en person på alle fire kortene.'}</span></div>`}
+async function submitGuess(g,b){const mine=(g.assign||[]).find(a=>a.uid===S.me);if(!mine)return;b.disabled=true;
+ const {error}=await S.sb.from('guesses').upsert({game_id:g.id,player_id:S.me,picks:mine.items.map((it,j)=>({a:it.a,k:it.k,i:it.i,g:S.picks[j]})),updated_at:new Date().toISOString()});
+ if(error){b.disabled=false;$('#gst').textContent='Kunne ikke lagre: '+err(error);return}
+ S.editing=false;S.picks={};S.pk='';await loadGame()}
+
+/* ---------- level 3: reveal ---------- */
+function stats(g){const sc={};(g.players||[]).forEach(p=>sc[p]={ok:0,tot:0,fooled:0});
+ for(const gs of S.guesses)for(const x of gs.picks||[]){if(!sc[gs.uid])continue;const ok=x.g===x.a;sc[gs.uid].tot++;if(ok)sc[gs.uid].ok++;else if(sc[x.a])sc[x.a].fooled++}
+ return sc}
+function buildReveal(g){const sc=stats(g),ps=(g.players||[]).slice().sort((a,b)=>sc[b].ok-sc[a].ok||sc[b].fooled-sc[a].fooled);
+ const top=f=>{const m=Math.max(0,...ps.map(p=>sc[p][f]));return m?(a=>a.length>1?a.slice(0,-1).join(', ')+' og '+a[a.length-1]:a[0])(ps.filter(p=>sc[p][f]===m).map(nm)):'Ingen ennå'};
+ const picks=S.guesses.flatMap(gs=>(gs.picks||[]).map(x=>({...x,by:gs.uid})));
+ const card=(e,k,i)=>{const gl=picks.filter(x=>x.a===e.uid&&x.k===k&&x.i===i);return `<div class="card ${k}"><p class="stm">${esc((e[k==='g'?'good':'bad']||[])[i])}</p><span class="by">${esc(nm(e.uid))}</span><ul class="gl">${gl.map(x=>`<li>${esc(nm(x.by))} tippet ${esc(nm(x.g))} ${x.g===x.a?'<span class="ok">✓ riktig</span>':'<span class="no">✗</span>'}</li>`).join('')||'<li class="muted">Ingen gjettet på dette kortet</li>'}</ul></div>`};
+ const ent=S.entries.filter(e=>(g.players||[]).includes(e.uid));
+ const col=k=>`<div><h3>${kindTag(k)}</h3><div style="display:grid;gap:14px">${ent.flatMap(e=>[0,1].map(i=>card(e,k,i))).join('')}</div></div>`;
+ $('#panel').innerHTML=`<h2>Nivå 3 · Avsløring</h2><div class="award"><div><b>Detektiv</b>${esc(top('ok'))}</div><div><b>Mester i forkledning</b>${esc(top('fooled'))}</div></div>
+ <table class="score"><thead><tr><th>Spiller</th><th class="r">Riktige gjett</th><th class="r">Lurte andre</th></tr></thead><tbody>${ps.map(p=>`<tr><td>${esc(nm(p))}</td><td class="r">${sc[p].ok} av ${sc[p].tot}</td><td class="r">${sc[p].fooled}</td></tr>`).join('')}</tbody></table>
+ <div class="two">${col('g')}${col('b')}</div>`}
+
+/* ---------- level 4: report ---------- */
+const RF=[['good','r-good'],['bad','r-bad'],['act','r-act']];
+function buildReport(g){const r=g.report||{};
+ $('#panel').innerHTML=`<h2>Nivå 4 · Rapport</h2><p>Samle felles funn og tiltak, én linje per punkt. Alle i retroen ser og kan redigere feltene.</p>
+ <label for="r-good">Gikk bra – felles funn</label><textarea id="r-good" rows="5" placeholder="Tema – kort oppsummering"></textarea>
+ <label for="r-bad">Kan bli bedre – felles funn</label><textarea id="r-bad" rows="5" placeholder="Tema – kort oppsummering"></textarea>
+ <label for="r-act">Tiltak til neste sprint</label><textarea id="r-act" rows="4" placeholder="Konkret tiltak (ansvarlig)"></textarea>
+ <label class="chk"><input type="checkbox" id="r-score" checked> Ta med resultatet fra gjetteleken</label>
+ <div class="pub"><h3>Til Confluence</h3><p class="hint" style="margin-bottom:10px">«Send til Claude» kopierer alle innspill og feltene over. Lim det inn i chatten med Claude, så finner Claude felles funn (hvis feltene er tomme) og publiserer rapporten i Confluence. Du kan også lime inn Markdown-rapporten selv.</p>
+ <div class="acts"><button class="pri" data-act="claude">Kopier til Claude</button><button data-act="copy">Kopier som Markdown</button></div><p id="pst" aria-live="polite"></p>
+ <details id="pv"><summary>Forhåndsvis rapporten</summary><pre id="prev"></pre></details></div>`;
+ RF.forEach(([k,id])=>$('#'+id).value=r[k]||'');
+ $('#panel').addEventListener('input',e=>{if(e.target.id.startsWith('r-')&&e.target.type!=='checkbox')saveReport();prev()});
+ $('#r-score').addEventListener('change',prev);prev()}
+let rt;function saveReport(){S.dirty=true;clearTimeout(rt);rt=setTimeout(async()=>{const report={};RF.forEach(([k,id])=>report[k]=$('#'+id)?.value||'');await S.sb.from('games').update({report}).eq('id',S.gid);S.dirty=false},800)}
+function prev(){const p=$('#prev');if(p&&S.game)p.textContent=md(S.game)}
+function updReport(g){const r=g.report||{};
+ if(!S.dirty)RF.forEach(([k,id])=>{const el=$('#'+id);if(el&&document.activeElement!==el&&r[k]!==undefined&&el.value!==r[k])el.value=r[k]});prev()}
+function md(g){
+ const L=t=>(t||'').split('\n').map(s=>s.replace(/^\s*[-*•]\s*/,'').trim()).filter(Boolean).map(s=>'- '+s).join('\n')||'- (ingen)';
+ const v=id=>$('#'+id)?.value??'';const ps=g.players||[];const ent=S.entries.filter(e=>ps.includes(e.uid));
+ const all=k=>ent.flatMap(e=>e[k]||[]).map(one).filter(Boolean).sort((a,b)=>a.localeCompare(b,'nb')).map(s=>'- '+s).join('\n')||'- (ingen)';
+ let o=`# ${g.title}\n\nRetrospektiv ${fmt(g.createdAt)} med ${ps.length} deltakere. Alle skrev to ting som gikk bra og to som kunne gått bedre, og gjettet deretter hvem som skrev hva.\n\n## Dette gikk bra – felles funn\n${L(v('r-good'))}\n\n## Dette kan bli bedre – felles funn\n${L(v('r-bad'))}\n\n## Tiltak til neste sprint\n${L(v('r-act'))}\n\n## Alle innspill (anonymisert)\n\n### Gikk bra\n${all('good')}\n\n### Kunne gått bedre\n${all('bad')}`;
+ if($('#r-score')?.checked){const sc=stats(g);o+=`\n\n## Gjetteleken\n\n| Deltaker | Riktige gjett | Lurte andre |\n|---|---|---|\n`+ps.slice().sort((a,b)=>sc[b].ok-sc[a].ok).map(p=>`| ${nm(p).replace(/\|/g,'/')} | ${sc[p].ok} av ${sc[p].tot} | ${sc[p].fooled} |`).join('\n')}
+ return o}
+const forClaude=g=>`Hei Claude! Her er resultatet fra retroen «${g.title}» i Retro-gjett. Hvis seksjonene for felles funn eller tiltak er tomme («(ingen)»), lag dem ut fra de anonymiserte innspillene. Publiser deretter rapporten som en ny side i mappen «Planlegging og reviews» i Confluence-området Team Budsjett og Økonomistyring.\n\n---\n\n${md(g)}`;
+async function copyText(t,okMsg){try{await navigator.clipboard.writeText(t);$('#pst').textContent=okMsg}catch(e){$('#pv').open=true;$('#prev').textContent=t;const r=document.createRange();r.selectNodeContents($('#prev'));const s=getSelection();s.removeAllRanges();s.addRange(r);$('#pst').textContent='Kopiering ble blokkert. Teksten er markert under, trykk Ctrl+C.'}}
+
+/* ---------- wiring ---------- */
+app.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const g=S.game;
+ const A={save:()=>save(b),start:()=>startGuess(),reveal:()=>upd({phase:'reveal'}),toreport:()=>upd({phase:'report'}),toreveal:()=>upd({phase:'reveal'}),takeover:()=>upd({host_id:S.me,host_name:S.name}),
+  copylink:async()=>{try{await navigator.clipboard.writeText(b.dataset.link);b.textContent='Lenke kopiert ✓'}catch(err){b.textContent=b.dataset.link}},
+  pick:()=>{S.picks[b.dataset.j]=b.dataset.p;buildGuess(g)},submit:()=>submitGuess(g,b),edit:()=>{S.editing=true;S.pk='';render()},
+  claude:()=>copyText(forClaude(g),'Kopiert! Lim det inn i chatten med Claude.'),copy:()=>copyText(md(g),'Markdown-rapporten er kopiert.')};
+ A[b.dataset.act]?.()});
+$('#who').addEventListener('click',e=>{if(e.target.closest('[data-act="rename"]'))nameForm()});
+app.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='nf')createGame();if(e.target.id==='uf')setName()});
+window.addEventListener('hashchange',route);
+const C=window.RETRO_CONFIG||{};
+if(!window.supabase||!C.url||!C.anonKey||/DITT-PROSJEKT|DIN-/.test(C.url+C.anonKey)){app.innerHTML='<p class="note">Appen er ikke koblet til Supabase ennå. Fyll inn adresse og nøkkel i <code>config.js</code> (se README).</p>'}
+else{S.sb=window.supabase.createClient(C.url,C.anonKey);
+ S.sb.channel('retro-lobby').on('postgres_changes',{event:'*',schema:'public',table:'games'},()=>{if(!S.gid)loadGames()}).subscribe();
+ route()}
+}
+</script>
+</body></html>
